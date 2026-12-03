@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品原型展示</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #f5f7fa;
+    --card: #fff;
+    --ink: #0f1a2a;
+    --ink-2: #3a4a60;
+    --muted: #72808f;
+    --line: #e5e9f0;
+    --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 顶栏（一条） ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.94);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 22px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 9px; flex: none; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .brand span {
+    font-size: 11.5px; color: var(--muted); letter-spacing: .02em;
+    padding-left: 9px; border-left: 1px solid var(--line);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; justify-content: center; }
+  .chip {
+    appearance: none; cursor: pointer; font-family: inherit;
+    font-size: 12px; font-weight: 500; color: var(--ink-2);
+    background: transparent; border: 1px solid transparent;
+    padding: 4px 9px; border-radius: 7px; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: background .16s, color .16s, border-color .16s;
+  }
+  .chip:hover { background: #eef2f8; }
+  .chip .n { font-size: 10px; color: #9aa8b8; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { background: #0f1a2a; color: #fff; border-color: #0f1a2a; }
+  .chip[aria-pressed="true"] .n { color: #9fb2c8; }
+
+  .search { position: relative; flex: 0 0 186px; }
+  .search svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; stroke: #94a2b3; pointer-events: none; }
+  .search input {
+    width: 100%; height: 30px; padding: 0 26px 0 27px;
+    font-family: inherit; font-size: 12.5px; color: var(--ink);
+    background: #f4f6fa; border: 1px solid var(--line); border-radius: 7px;
+    outline: none; transition: border-color .16s, box-shadow .16s, background .16s;
+  }
+  .search input::placeholder { color: #a3b0bf; }
+  .search input:focus { background: #fff; border-color: #a8c4ec; box-shadow: 0 0 0 3px rgba(45,110,220,.1); }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    display: none; border: 0; background: transparent; cursor: pointer;
+    color: #94a2b3; font-size: 15px; line-height: 1; padding: 3px 5px; border-radius: 5px;
+  }
+  .clear:hover { background: #eef2f8; color: var(--ink); }
+  .clear.on { display: block; }
+
+  /* ---------- 卡片区 ---------- */
+  main { padding: 14px 22px 18px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    --accent: #2563eb; --soft: #eaf1ff;
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 13px 14px 12px;
+    text-decoration: none; color: inherit;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(15, 26, 42, .08);
+    transform: translateY(-1px);
+  }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .head { display: flex; align-items: center; gap: 8px; }
+  .ico {
+    flex: none; width: 24px; height: 24px; border-radius: 6px;
+    background: var(--soft); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .name {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 14px; font-weight: 650; letter-spacing: -.005em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .arrow { flex: none; width: 13px; height: 13px; stroke: #c3cedb; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .18s, transform .18s; }
+  .card:hover .arrow { stroke: var(--accent); transform: translateX(2px); }
+
+  .desc {
+    margin: 7px 0 0;
+    font-size: 12px; line-height: 1.62; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 39px;
+  }
+  .foot { margin-top: 9px; display: flex; align-items: center; gap: 6px; }
+  .foot i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+  .foot span { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+  .foot code {
+    margin-left: auto; font-family: var(--mono); font-size: 10px;
+    color: #a9b5c3; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* 分类配色 */
+  .c-retail   { --accent: #2563eb; --soft: #eaf1ff; }
+  .c-mes      { --accent: #7c3aed; --soft: #f3edff; }
+  .c-wms      { --accent: #0e7490; --soft: #e4f5fa; }
+  .c-service  { --accent: #ea580c; --soft: #fff0e6; }
+  .c-it       { --accent: #52627a; --soft: #eef1f6; }
+  .c-industry { --accent: #0d9488; --soft: #e5f7f4; }
+  .c-quality  { --accent: #16a34a; --soft: #e9f9ee; }
+
+  .empty {
+    display: none; text-align: center; padding: 48px 16px;
+    color: var(--muted); font-size: 13px;
+  }
+  .empty.on { display: block; }
+
+  @media (max-width: 860px) {
+    .bar { padding: 9px 14px; }
+    .chips { justify-content: flex-start; order: 3; flex-basis: 100%; }
+    .search { flex: 1 1 160px; }
+    main { padding: 12px 14px 16px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <h1>作品原型展示</h1>
+    <span>13 个系统 · 7 个领域</span>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="业务领域筛选">
+    <button class="chip" data-cat="all" aria-pressed="true">全部<span class="n">13</span></button>
+    <button class="chip" data-cat="retail" aria-pressed="false">零售电商<span class="n">2</span></button>
+    <button class="chip" data-cat="mes" aria-pressed="false">制造执行<span class="n">2</span></button>
+    <button class="chip" data-cat="wms" aria-pressed="false">仓储物流<span class="n">5</span></button>
+    <button class="chip" data-cat="service" aria-pressed="false">售后服务<span class="n">1</span></button>
+    <button class="chip" data-cat="it" aria-pressed="false">IT 运维<span class="n">1</span></button>
+    <button class="chip" data-cat="industry" aria-pressed="false">行业方案<span class="n">1</span></button>
+    <button class="chip" data-cat="quality" aria-pressed="false">质量管理<span class="n">1</span></button>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" placeholder="搜索名称" aria-label="搜索系统名称" autocomplete="off">
+    <button class="clear" id="clear" type="button" aria-label="清除">×</button>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid">
+
+    <a class="card c-retail" href="https://s2b2c.pages.dev" target="_blank" rel="noopener" data-cat="retail" data-key="商城系统 s2b2c 商城 小程序 零售 分销">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 9.2 5 4h14l1.5 5.2"/><path d="M4.2 9.2h15.6V19a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1V9.2Z"/><path d="M9.5 20v-5.6h5V20"/></svg></span>
+        <span class="name">商城系统</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">S2B2C 商城与小程序一体化，覆盖商品、订单、会员与分销链路。</p>
+      <div class="foot"><i></i><span>零售电商</span><code>s2b2c.pages.dev</code></div>
+    </a>
+
+    <a class="card c-mes" href="https://jdmes.pages.dev/" target="_blank" rel="noopener" data-cat="mes" data-key="制造MES jdmes 总装 前工序 车间 生产过程 报工">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 20V10.5l5 3V10l5 3V7.5l6 3.5V20H3Z"/><path d="M7 20v-3.4"/><path d="M12 20v-3.4"/><path d="M16.5 20v-3.4"/></svg></span>
+        <span class="name">制造 MES</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">总装及前工序车间生产过程管理，含工单派发、报工与在制品跟踪。</p>
+      <div class="foot"><i></i><span>制造执行</span><code>jdmes.pages.dev</code></div>
+    </a>
+
+    <a class="card c-mes" href="https://wjmes.pages.dev" target="_blank" rel="noopener" data-cat="mes" data-key="钣金MES wjmes 五金 钣金 车间 工序管理">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 20V10.5l5 3V10l5 3V7.5l6 3.5V20H3Z"/><path d="M7 20v-3.4"/><path d="M12 20v-3.4"/><path d="M16.5 20v-3.4"/></svg></span>
+        <span class="name">钣金 MES</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">面向小型五金钣金车间，以工序流转与计件报工为核心。</p>
+      <div class="foot"><i></i><span>制造执行</span><code>wjmes.pages.dev</code></div>
+    </a>
+
+    <a class="card c-wms" href="https://dxwms.pages.dev" target="_blank" rel="noopener" data-cat="wms" data-key="电商WMS v1.0 dxwms 多货主 电商 仓储 波次 拣选">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.2 12 3.2l9 5v8.9a1 1 0 0 1-.6.9l-7.7 3.5a1 1 0 0 1-.9 0L3.6 17.9a1 1 0 0 1-.6-.9V8.2Z"/><path d="M3.4 8.3 12 12.6l8.6-4.3"/><path d="M12 12.6V21"/></svg></span>
+        <span class="name">电商 WMS v1.0</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">多货主电商仓储模型，支持货主隔离、收货上架与波次拣选。</p>
+      <div class="foot"><i></i><span>仓储物流</span><code>dxwms.pages.dev</code></div>
+    </a>
+
+    <a class="card c-wms" href="https://dswms2.pages.dev" target="_blank" rel="noopener" data-cat="wms" data-key="电商WMS v2.0 dswms2 中大型 复杂 电商 多仓 仓储">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.2 12 3.2l9 5v8.9a1 1 0 0 1-.6.9l-7.7 3.5a1 1 0 0 1-.9 0L3.6 17.9a1 1 0 0 1-.6-.9V8.2Z"/><path d="M3.4 8.3 12 12.6l8.6-4.3"/><path d="M12 12.6V21"/></svg></span>
+        <span class="name">电商 WMS v2.0</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">面向中大型复杂电商场景，支持多仓、多货主与精细化库存策略。</p>
+      <div class="foot"><i></i><span>仓储物流</span><code>dswms2.pages.dev</code></div>
+    </a>
+
+    <a class="card c-wms" href="https://wmscl.pages.dev" target="_blank" rel="noopener" data-cat="wms" data-key="材料WMS wmscl 工厂 原材料 批次 库位 领退料">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.2 12 3.2l9 5v8.9a1 1 0 0 1-.6.9l-7.7 3.5a1 1 0 0 1-.9 0L3.6 17.9a1 1 0 0 1-.6-.9V8.2Z"/><path d="M3.4 8.3 12 12.6l8.6-4.3"/><path d="M12 12.6V21"/></svg></span>
+        <span class="name">材料 WMS</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">适配各类工厂原材料管理，覆盖批次、库位、领退料与呆滞管控。</p>
+      <div class="foot"><i></i><span>仓储物流</span><code>wmscl.pages.dev</code></div>
+    </a>
+
+    <a class="card c-wms" href="https://wms-2oh.pages.dev/" target="_blank" rel="noopener" data-cat="wms" data-key="制造业WMS wms-2oh 中小型 制造业 收发存 生产配送">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 8.2 12 3.2l9 5v8.9a1 1 0 0 1-.6.9l-7.7 3.5a1 1 0 0 1-.9 0L3.6 17.9a1 1 0 0 1-.6-.9V8.2Z"/><path d="M3.4 8.3 12 12.6l8.6-4.3"/><path d="M12 12.6V21"/></svg></span>
+        <span class="name">制造业 WMS</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">中小型制造业轻量仓储方案，快速上线，聚焦收发存与生产配送。</p>
+      <div class="foot"><i></i><span>仓储物流</span><code>wms-2oh.pages.dev</code></div>
+    </a>
+
+    <a class="card c-wms" href="https://tms-drp.pages.dev" target="_blank" rel="noopener" data-cat="wms" data-key="物流TMS tms-drp 跨境 物流 运输 调度 运单 对账">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M2.8 16.2V6.4h11.1v9.8"/><path d="M13.9 9.4h3.7l3.4 3.4v3.4h-2.3"/><circle cx="6.6" cy="18" r="1.9"/><circle cx="17.3" cy="18" r="1.9"/><path d="M8.5 18h6.9"/></svg></span>
+        <span class="name">物流 TMS</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">适合跨境物流与小型物流公司，含运单、调度、在途跟踪与对账。</p>
+      <div class="foot"><i></i><span>仓储物流</span><code>tms-drp.pages.dev</code></div>
+    </a>
+
+    <a class="card c-service" href="https://csp-7ss.pages.dev" target="_blank" rel="noopener" data-cat="service" data-key="送装系统 csp-7ss 送装一体 移动端 师傅 预约 签到">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 6.2a4.3 4.3 0 0 0-5.6 5.4L3.6 16.9a1.6 1.6 0 0 0 0 2.3l1.2 1.2a1.6 1.6 0 0 0 2.3 0l5.3-5.3a4.3 4.3 0 0 0 5.4-5.6l-2.6 2.6-2.4-.6-.6-2.4 2.3-2.9Z"/></svg></span>
+        <span class="name">送装系统</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">送装一体化业务，含师傅移动端接单、预约、签到与服务评价。</p>
+      <div class="foot"><i></i><span>售后服务</span><code>csp-7ss.pages.dev</code></div>
+    </a>
+
+    <a class="card c-it" href="https://itsm-zzf.pages.dev" target="_blank" rel="noopener" data-cat="it" data-key="IT运维ITSM itsm-zzf 运维 工单 服务台 SLA 资产">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.4"/><path d="M9 20.2h6"/><path d="M12 16.6v3.6"/><path d="M6.4 8.4h5.4"/><path d="M6.4 11.4h8.6"/></svg></span>
+        <span class="name">IT 运维 ITSM</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">企业 IT 系统运维管理，覆盖服务台工单、SLA 计时与资产台账。</p>
+      <div class="foot"><i></i><span>IT 运维</span><code>itsm-zzf.pages.dev</code></div>
+    </a>
+
+    <a class="card c-retail" href="https://pos-3gy.pages.dev" target="_blank" rel="noopener" data-cat="retail" data-key="收银系统 pos-3gy 零售 多门店 美团 抖店">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.6" width="17.6" height="14.2" rx="1.5"/><path d="M6.6 7.4h6"/><path d="M7.8 20.4h8.4"/><path d="M10.2 17.8v2.6"/><path d="M13.8 17.8v2.6"/></svg></span>
+        <span class="name">收银系统</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">零售收银系统，支持多门店管理并直连美团、抖店等平台订单。</p>
+      <div class="foot"><i></i><span>零售电商</span><code>pos-3gy.pages.dev</code></div>
+    </a>
+
+    <a class="card c-industry" href="https://mro-28o.pages.dev" target="_blank" rel="noopener" data-cat="industry" data-key="飞航MRO系统 mro-28o 飞机维修 航材 维修工单 适航">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.4 20.4 8v8L12 20.6 3.6 16V8L12 3.4Z"/><path d="M3.9 8.2 12 12.6l8.1-4.4"/><path d="M12 12.6v7.9"/></svg></span>
+        <span class="name">飞航 MRO 系统</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">面向飞机维修公司，管理维修工单、航材库存与适航放行记录。</p>
+      <div class="foot"><i></i><span>行业方案</span><code>mro-28o.pages.dev</code></div>
+    </a>
+
+    <a class="card c-quality" href="https://qmss-10d3044y.maozi.io" target="_blank" rel="noopener" data-cat="quality" data-key="QMS质量系统 qmss 质量 IQC OQC PQC 不良品 追溯">
+      <div class="head">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3.2 20 6v6.1c0 4.6-3.3 7.7-8 9.1-4.7-1.4-8-4.5-8-9.1V6l8-2.8Z"/><path d="m8.6 12.2 2.5 2.5 4.4-5"/></svg></span>
+        <span class="name">QMS 质量系统</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </div>
+      <p class="desc">质量管理闭环，覆盖 IQC / OQC / PQC 检验、不良品处理与质量追溯。</p>
+      <div class="foot"><i></i><span>质量管理</span><code>qmss-10d3044y.maozi.io</code></div>
+    </a>
+
+  </div>
+
+  <div class="empty" id="empty">没有匹配的原型，试试其他关键词。</div>
+</main>
+
+<script>
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var chips = [].slice.call(document.querySelectorAll('.chip'));
+  var input = document.getElementById('q');
+  var clearBtn = document.getElementById('clear');
+  var empty = document.getElementById('empty');
+  var current = 'all';
+
+  function apply() {
+    var q = input.value.trim().toLowerCase();
+    var count = 0;
+    cards.forEach(function (card) {
+      var okCat = current === 'all' || card.dataset.cat === current;
+      var okText = !q || card.dataset.key.toLowerCase().indexOf(q) > -1
+                   || card.querySelector('.name').textContent.toLowerCase().indexOf(q) > -1;
+      var show = okCat && okText;
+      card.style.display = show ? '' : 'none';
+      if (show) count++;
+    });
+    empty.classList.toggle('on', count === 0);
+    clearBtn.classList.toggle('on', input.value.length > 0);
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      current = chip.dataset.cat;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      apply();
+    });
+  });
+
+  input.addEventListener('input', apply);
+  clearBtn.addEventListener('click', function () { input.value = ''; input.focus(); apply(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; apply(); }
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
