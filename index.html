@@ -370,6 +370,17 @@
   var empty = document.getElementById('empty');
   var current = 'all';
 
+  function updateCounts() {
+    chips.forEach(function (chip) {
+      var cat = chip.dataset.cat;
+      var count = cards.filter(function (card) {
+        return cat === 'all' || card.dataset.cat === cat;
+      }).length;
+      var n = chip.querySelector('.n');
+      if (n) n.textContent = count;
+    });
+  }
+
   function apply() {
     var q = input.value.trim().toLowerCase();
     var count = 0;
@@ -400,6 +411,7 @@
     if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; apply(); }
   });
 
+  updateCounts();
   apply();
 })();
 </script>
