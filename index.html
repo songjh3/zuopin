@@ -37,6 +37,8 @@
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
   }
   .brand { display: flex; align-items: baseline; gap: 9px; flex: none; }
+  .brand-title { color: inherit; text-decoration: none; border-radius: 6px; transition: color .16s; }
+  .brand-title:hover { color: #2563eb; }
   .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
   .brand span {
     font-size: 11.5px; color: var(--muted); letter-spacing: .02em;
@@ -161,7 +163,9 @@
 
 <header class="bar">
   <div class="brand">
-    <h1>作品原型展示</h1>
+    <a class="brand-title" href="https://zuopin-10f3044y.maozi.io" target="_blank" rel="noopener" title="访问作品集首页">
+      <h1>作品原型展示</h1>
+    </a>
     <span>18 个系统 · 7 个领域</span>
   </div>
 
